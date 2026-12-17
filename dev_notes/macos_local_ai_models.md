@@ -2294,3 +2294,14 @@ kilo 配置
     }
 
 ```
+
+# Ollama serve 优化
+
+1. OLLAMA_KV_CACHE_TYPE=q8_0 —— KV Cache 精度从 fp16 降到 q8，直接砍一半，速度几乎无损。96k 上下文能省 6G 左右
+
+2. OLLAMA_FLASH_ATTENTION=1 —— 减少注意力矩阵显存占用
+
+3. OLLAMA_NUM_PARALLEL=1 —— 如果你只有单用户用，别让它自动开 4 路并行，每多路就多一份完整 KV
+
+
+OLLAMA_KV_CACHE_TYPE=q8_0 OLLAMA_FLASH_ATTENTION=1 OLLAMA_NUM_PARALLEL=1 ollama serve
