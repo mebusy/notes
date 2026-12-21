@@ -2305,3 +2305,15 @@ kilo 配置
 
 
 OLLAMA_KV_CACHE_TYPE=q8_0 OLLAMA_FLASH_ATTENTION=1 OLLAMA_NUM_PARALLEL=1 ollama serve
+
+# Ollama 怎么 运行 library中没有的模型
+
+e.g.g Qwen3.6-35B-A3B	UD-IQ3_S
+
+可以直接用 Ollama 从 Hugging Face 拉取并本地运行，不用等 Ollama Library 收录
+
+```bash
+# https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF + : + UD-IQ3_S (量化标签)
+ollama run hf.co/unsloth/Qwen3.6-35B-A3B-GGUF:UD-IQ3_S
+```
+
