@@ -8,66 +8,24 @@
 - [🥈 第二名：GPT-OSS 20B](#195aab42bd961c1d7cc72ad111462553)
     - [我会这样分工：](#07ba3c40890df99955d78708180af824)
 - [🥉 第三名：Gemma 4 12B](#835d195075c01086afad657a3233d60c)
-- [④ Qwen3.5 27B](#c7fd3c1e0c0a40b5c0ec7920d29338e3)
-    - [单纯聊天](#17d4d5b9f863571d2fa251ba6f305676)
-    - [长上下文 coding agent](#74257d71bae016cbde135b70b57b5275)
-    - [一直后台跑](#061d7e8948d38be1da6be58f39475b04)
-- [⑥ Qwen3 14B](#0b8eaba395aabf29105ef05f71bdc62d)
-    - [最后给你一个“安装优先级”](#b0b71e5455fe4f4c14e5ec7b5fd62b76)
-        - [第一梯队](#05a566170beae438581897476a96b020)
-        - [第二梯队](#6ce223a4e034976d7bbca6425927fafb)
-    - [User](#8f9bfe9d1345237cb3b2b205864da075)
-    - [Assistant](#9b1363da9503dbd4142c0274a88e8d4b)
-- [一、最终架构](#9c87f17f72724550c6738a7413c4af5a)
 - [二、第一步：安装 Ollama](#2072d0fea40bd01ec9700ca6206630ac)
 - [三、确认 Ollama 的 MLX backend](#92f6be1a01e6f78a14bd966527055b80)
 - [四、先装一个“主力模型”](#a10b354db17eeed6c9b0e341267c1468)
 - [五、但是：24GB 不要一上来开 128K context](#01a831142697cd16e55790930d3048a0)
 - [六、给 Qwen3-Coder 设置一个专门的 Modelfile](#f52cd1dececf18582bcf0995c7c76f75)
 - [七、为什么 temperature 我建议 0.2？](#a7c7c46b1c48811b7008fe583cc0ca91)
-- [八、安装 OpenCode](#5ed5a850edebd1deff0bc5a6c6734d49)
-- [九、进入你的项目](#42e96648a41b63c3ea5b052c62365da3)
-- [十、如果没有自动发现](#44cf21358bdb97d4488069693658f132)
 - [十一、第一次千万不要直接让它改代码](#6486481aaa97e31e3b5823cdd6c64bf4)
 - [十二、然后开始真正的 Agent 模式](#8b462ff5db3609aa4820f351e4da1a0f)
 - [十三、我特别建议你建立一个 AGENTS.md](#960d57567565c0481f9456589829f0ce)
-- [十四、然后给它一个真正的任务](#11144e4e2420220e491755651de2d139)
-- [十五、再装第二个模型](#948c0767933a20887c129b9fa76f21db)
-- [十六、还有一个很重要的技巧：别让 30B 模型负责所有事情](#f9deab6c0a2814be141735046e2fd514)
-- [十七、24GB 的推荐参数](#03a888aa34c82a701567e34ea9e449f4)
-    - [不建议](#cf51af89c2440e73851af39d9e3df34e)
-- [十八、如何判断是不是“跑在 GPU / MLX”](#1319f76d6c348662cbc8be3393a0579c)
-- [十九、给你一个“一键启动”脚本](#de0c2d39449bbaf084f254147d7ef0a0)
-- [二十、最终我建议你这样使用](#54c8dd02155f3427264855ca353bf56a)
-    - [但我会再加一个非常重要的升级](#533469946ce17d4821144b93cb00d400)
-    - [User](#8f9bfe9d1345237cb3b2b205864da075)
-    - [Assistant](#9b1363da9503dbd4142c0274a88e8d4b)
-- [1. 最终架构不变](#6ce1d77f6485f2a1e732760468b4a7ca)
-- [2. 安装 Kilo](#d250e5866b933cd9d6751cc15f6288a0)
-- [3. Ollama 完全不变](#befbc231d1f82dbf9c792ec6683f6298)
-- [4. Kilo 配置文件改成 `kilo.json`](#b4bac6ba73d6a64a419b0c78afd35673)
-- [5. 最简单的配置](#63b9ef98e80e1d5709521214cc8b59e6)
+- [5. 最简单的kilo配置](#dd6b34f91bc5e3ac1c95c62937ae7549)
 - [6. 但我更推荐显式告诉 Kilo：32K context](#047476f72a007aeff293755145c1e6d0)
 - [7. 这里有一个容易混淆的地方](#fc8331eb1f8140d37081b4f97ce85085)
-- [8. Kilo 比 OpenCode 多一个我很喜欢的东西：Profiles / Agents](#c864ec28d1711fc099dadcaeebaf4b20)
-    - [coder](#0ea4a0db010efd4ed3ca4ebee723b65c)
-    - [reviewer](#7ba917e4e5158c8a9ed6eda08a6ec572)
-    - [debugger](#61fa153f2827c887a48a351ae3c6cfd3)
-    - [architect](#618f65b39a51680bbdd74cc4907526f6)
-- [9. `AGENTS.md` 也继续保留](#099e19995aa9c20e257e7236185c3390)
-- [10. 然后第一次测试不要直接让它改](#6ca33d2178bc41386009dc60a8b17169)
-- [11. 然后测试真正的 Agent loop](#3d1e71b4a870b1d66f7d9d23ec7364f1)
-- [12. 我会对之前的方案做一个重要修改](#53c3a27e36f9759e0e1070566b91f357)
-- [13. 所以你以后甚至可以这样玩](#32f2fc365d98b76aa4044508b29b54ba)
-    - [普通任务](#652297413c545a54761df4918f060815)
-    - [Coding](#cddcade0405954c4325ee1fb11e3dc0e)
-    - [极难问题](#695b09d77ed7d80c3af4939d30712790)
-- [14. 还有一个 Kilo 特别适合你的地方](#f2dae7026e45094eac1c21040fd98e4f)
-    - [最后，我会这样选](#794c65dbdfb5c841dba412b99182f7c0)
-    - [针对 ollama + qwen3:14b 的额外建议](#56c47a5454f4f09b75b9564e4f37fccb)
+    - [更多 kilo 配置](#59055d17a3283d575678bb733f1bbfc8)
     - [openCode + Gemma4](#c7f0c8ddc0c88cce3d44de1c8dc70c17)
-    - [关闭thinking](#eed819f6fddfd13af8ebe79928c24692)
     - [kaggle](#b94fe3dc13862f7292183a015d4a87eb)
+- [Ollama serve 优化](#2cb2043c6093b6b7d69d7f25e537bffe)
+- [Ollama 怎么 运行 library中没有的模型](#678b28b83409afc542a83530d361c796)
+- [怎么计算模型  KV Cache 占用内存](#e2f3158961d17cf34e5ef0c307315259)
 
 [](...menuend)
 
@@ -621,7 +579,7 @@ OpenCode
 
 ---
 
-<h2 id="63b9ef98e80e1d5709521214cc8b59e6"></h2>
+<h2 id="dd6b34f91bc5e3ac1c95c62937ae7549"></h2>
 
 # 5. 最简单的kilo配置
 
@@ -782,6 +740,8 @@ Agent
 
 两边最好保持一致。
 
+<h2 id="59055d17a3283d575678bb733f1bbfc8"></h2>
+
 ## 更多 kilo 配置
 
 ~/.config/kilo-local/kilo/kilo.json
@@ -904,6 +864,8 @@ kilo 配置
 
 ```
 
+<h2 id="2cb2043c6093b6b7d69d7f25e537bffe"></h2>
+
 # Ollama serve 优化
 
 1. OLLAMA_KV_CACHE_TYPE=q8_0 —— KV Cache 精度从 fp16 降到 q8，直接砍一半，速度几乎无损。96k 上下文能省 6G 左右
@@ -914,6 +876,8 @@ kilo 配置
 
 
 OLLAMA_KV_CACHE_TYPE=q8_0 OLLAMA_FLASH_ATTENTION=1 OLLAMA_NUM_PARALLEL=1 ollama serve
+
+<h2 id="678b28b83409afc542a83530d361c796"></h2>
 
 # Ollama 怎么 运行 library中没有的模型
 
@@ -942,6 +906,8 @@ ollama run hf.co/unsloth/Qwen3.6-35B-A3B-GGUF:UD-IQ3_S
           }
         }
 ```
+
+<h2 id="e2f3158961d17cf34e5ef0c307315259"></h2>
 
 # 怎么计算模型  KV Cache 占用内存
 
