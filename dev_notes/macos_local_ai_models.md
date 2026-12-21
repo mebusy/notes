@@ -907,6 +907,23 @@ ollama run hf.co/unsloth/Qwen3.6-35B-A3B-GGUF:UD-IQ3_S
         }
 ```
 
+## 简单任务，不使用 harness
+
+```bash
+curl -fsS http://localhost:11434/api/generate \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "qwen36_35B_A3B_128k",
+    "stream": false,
+    "prompt": "直接输出一份可独立打开的 SVG 源码，画一只鹈鹕骑在马背上。根元素必须带 xmlns=\"http://www.w3.org/2000/svg\" 和 viewBox。用路径和基本图形绘制，不要外链图片，不要解释，也不要使用 Markdown 代码围栏。"
+  }' |
+  jq -er '.response | capture("(?s)(?<svg><svg\\s+[^<>]*xmlns=\"http://www\\.w3\\.org/2000/svg\"[^<>]*>.*?</svg>)").svg' \
+  > pel.svg.tmp &&
+  xmllint --noout pel.svg.tmp &&
+  mv pel.svg.tmp pel.svg &&
+  open pel.svg
+```
+
 <h2 id="e2f3158961d17cf34e5ef0c307315259"></h2>
 
 # 怎么计算模型  KV Cache 占用内存
