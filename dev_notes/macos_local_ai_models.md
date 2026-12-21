@@ -2317,3 +2317,19 @@ e.g.g Qwen3.6-35B-A3B	UD-IQ3_S
 ollama run hf.co/unsloth/Qwen3.6-35B-A3B-GGUF:UD-IQ3_S
 ```
 
+# 怎么计算模型  KV Cache 占用内存
+
+1. 模型config 查找配置
+    - e.g. https://huggingface.co/Qwen/Qwen3.6-35B-A3B/blob/main/config.json
+    - 1) text_config.layer_types
+        - 10 层全注意力
+    - 2) text_config.num_key_value_heads
+        - 每层 2 个 KV heads
+    - 3) text_config.head_dim
+        - 每头 256 维
+
+2. 计算
+    - 64k上下文
+    - 启用了 OLLAMA_KV_CACHE_TYPE=q8_0
+    - KV Cache 占用内存 = 65,536 tokens × 10 层 × 2 KV heads × 256 维 × 2（K 和 V）× 8 = 536,870,912 bytes = 512 MB
+
