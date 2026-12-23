@@ -25,6 +25,7 @@
     - [kaggle](#b94fe3dc13862f7292183a015d4a87eb)
 - [Ollama serve 优化](#2cb2043c6093b6b7d69d7f25e537bffe)
 - [Ollama 怎么 运行 library中没有的模型](#678b28b83409afc542a83530d361c796)
+    - [简单任务，不使用 harness](#47352a83502e0d91dc401832ae3f5879)
 - [怎么计算模型  KV Cache 占用内存](#e2f3158961d17cf34e5ef0c307315259)
 
 [](...menuend)
@@ -906,6 +907,8 @@ ollama run hf.co/unsloth/Qwen3.6-35B-A3B-GGUF:UD-IQ3_S
           }
         }
 ```
+
+<h2 id="47352a83502e0d91dc401832ae3f5879"></h2>
 
 ## 简单任务，不使用 harness
 
