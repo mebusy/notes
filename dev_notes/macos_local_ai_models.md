@@ -945,3 +945,62 @@ curl -fsS http://localhost:11434/api/generate \
     - 启用了 OLLAMA_KV_CACHE_TYPE=q8_0
     - KV Cache 占用内存 = 65,536 tokens × 10 层 × 2 KV heads × 256 维 × 2（K 和 V）× 8 = 536,870,912 bytes = 512 MB
 
+# Magnitude
+
+## 检查模型匹配度
+
+magnitude models show unsloth/Qwen4-35B-A3B-GGUF
+
+## 下载具体模型 
+
+magnitude models pull unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS
+
+## 找到模型ID
+
+magnitude models list 
+
+## 查看上下文和 tgs关系
+
+magnitude models context \
+  "local:qwen4-35b-a3b-uncensored-iq3_xxs:7a2e2514562d"
+
+## 设置context为 384k：
+
+magnitude models context \
+  "local:qwen4-35b-a3b-uncensored-iq3_xxs:7a2e2514562d" \
+  384k
+
+-> 256k
+
+magnitude models context hf:unsloth/Qwen4-35B-A3B-GGUF/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf 256K
+
+## 启动模型
+
+magnitude models load  "local:qwen4-35b-a3b-uncensored-iq3_xxs:7a2e2514562d"
+
+## 检查
+
+curl http://127.0.0.1:10100/inference/v1/models
+
+## 测试 token 速度
+
+MODEL="local:qwen4-35b-a3b-uncensored-iq3_xxs:7a2e2514562d"
+
+curl -s http://127.0.0.1:10100/inference/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d "{
+    \"model\": \"$MODEL\",
+    \"messages\": [
+      {
+        \"role\": \"user\",
+        \"content\": \"Write a detailed explanation of how a MoE model works, in approximately 1000 words.\"
+      }
+    ],
+    \"max_tokens\": 1500,
+    \"stream\": false
+  }" | jq '{
+    usage: .usage,
+    timings: .timings
+  }'
+
+
