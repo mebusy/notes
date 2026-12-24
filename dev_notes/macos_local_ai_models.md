@@ -955,6 +955,10 @@ magnitude models show unsloth/Qwen4-35B-A3B-GGUF
 
 magnitude models pull unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS
 
+## 下载进度
+
+magnitude models show hf:unsloth/Qwen4-35B-A3B-GGUF/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf | grep -i progress
+
 ## 找到模型ID
 
 magnitude models list 
