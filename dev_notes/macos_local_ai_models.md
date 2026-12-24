@@ -1008,3 +1008,9 @@ curl -s http://127.0.0.1:10100/inference/v1/chat/completions \
   }'
 
 
+## 发现/禁止
+
+magnitude models folders add /Users/mebusy/myLLMModels
+
+magnitude models folders disable ollama
+
