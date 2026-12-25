@@ -1014,3 +1014,16 @@ magnitude models folders add /Users/mebusy/myLLMModels
 
 magnitude models folders disable ollama
 
+
+# kilo 使用 copilot provider
+
+如果 你的 kilo 配置使用了 enabled_providers， 则需要显示加入 copilot
+
+```
+  "enabled_providers": [
+    "ollama",
+    "github-copilot",
+    ...
+  ],
+  ```
+
