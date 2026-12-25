@@ -1027,3 +1027,6 @@ magnitude models folders disable ollama
   ],
   ```
 
+再 执行 kilo auth login 完成授权
+
+
