@@ -1030,3 +1030,33 @@ magnitude models folders disable ollama
 再 执行 kilo auth login 完成授权
 
 
+# ollama 创建 新参数模型
+
+ollama 创建一个新模型名:
+
+```bash
+> curl -fsS http://127.0.0.1:11434/api/create \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "qwen4-gsq-mtp:2-128k",
+    "from": "qwen4-35b:gsq_3s-128k",
+    "parameters": {
+      "draft_num_predict": 2
+    },
+    "stream": false
+  }'
+```
+
+## 确认结果：
+
+```bash
+> ollama show --parameters qwen4-gsq-mtp:2-128k
+top_p                          0.95
+draft_num_predict              2
+min_p                          0
+num_ctx                        131072
+presence_penalty               0
+repeat_penalty                 1
+temperature                    1
+top_k                          20
+```
