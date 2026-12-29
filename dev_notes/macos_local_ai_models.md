@@ -1036,9 +1036,6 @@ magnitude models folders disable ollama
           //   "temperature": 1.0
           // },
           "variants": {
-            "low": {
-              "reasoning_split": true
-            },
             "medium": {
               "reasoning_split": true
             },
