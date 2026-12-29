@@ -1029,6 +1029,28 @@ magnitude models folders disable ollama
 
 再 执行 kilo auth login 完成授权
 
+# kilo 增加 variant 选择
+
+```bash
+          // "options": {
+          //   "temperature": 1.0
+          // },
+          "variants": {
+            "low": {
+              "reasoning_split": true
+            },
+            "medium": {
+              "reasoning_split": true
+            },
+            "high": {
+              "reasoning_split": true
+            },
+            "xhigh": {
+              "reasoning_split": true
+            }
+          }
+```
+
 
 # ollama 创建 新参数模型
 
