@@ -1079,3 +1079,35 @@ repeat_penalty                 1
 temperature                    1
 top_k                          20
 ```
+
+# llama cpp 
+
+```bash
+
+# 这里手动 指定第一片和第二片，但其实你可以直接 两片一起下载
+hf download ukisai/Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF \
+  --include "*Q3_K-00001-of-00002.gguf" --local-dir .
+
+# BF16 其实就是配套的，这里只有你想选 Q8 才需要分开下
+hf download ukisai/Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF \
+  --include  "ngram/*BF16*" --local-dir .
+
+hf download ukisai/Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF \
+  --include  "mmproj-*" --local-dir .
+
+
+# 说明，因为 ngram 文件不是 00002-00002, 所以需要额外 --ple 指定
+# --moe-cache-mib 激活专家预留多少显存
+
+LLAMA_MOE_CACHE_DIRECT_IO=1 /usr/bin/time -l llama-server \
+  -m Swift-Qwen4-35B-A3B-GSQ-RCO-Q3_K-00001-of-00002.gguf \
+  --mmproj mmproj-Qwen4-35B-A3B-BF16.gguf \
+  -ngl all --cpu-moe --no-repack --load-mode mmap --lazy-mode on \
+  --moe-cache-mib 6144 --moe-cache-cpu-share 0 \
+  -c 65536 -np 1 -b 256 -ub 128 -fa on -ctk q8_0 -ctv q8_0 \
+  --cache-ram 0 --ctx-checkpoints 0 --no-warmup \
+  --spec-type draft-mtp \
+  --ple ngram/Qwen4-35B-A3B-ngram-BF16.gguf_file \
+  --host 127.0.0.1 --port 11444
+
+```
