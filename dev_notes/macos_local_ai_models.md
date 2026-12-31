@@ -1107,6 +1107,8 @@ LLAMA_MOE_CACHE_DIRECT_IO=1 /usr/bin/time -l llama-server \
   -c 65536 -np 1 -b 256 -ub 128 -fa on -ctk q8_0 -ctv q8_0 \
   --cache-ram 0 --ctx-checkpoints 0 --no-warmup \
   --spec-type draft-mtp \
+  --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 \
+  --presence-penalty 0.0 --repeat-penalty 1.0 \
   --ple ngram/Qwen4-35B-A3B-ngram-BF16.gguf_file \
   --host 127.0.0.1 --port 11444
 
