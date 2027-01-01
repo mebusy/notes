@@ -1113,3 +1113,71 @@ LLAMA_MOE_CACHE_DIRECT_IO=1 /usr/bin/time -l llama-server \
   --host 127.0.0.1 --port 11444
 
 ```
+
+
+# Mac silicon 上使用 splash 加速
+
+```bash
+# 安装 splash
+brew install incoai/tap/splash
+
+# 下载 00001
+
+# 准备00002
+ln -s ngram/Qwen4-35B-A3B-ngram-BF16.gguf_file   ./Swift-Qwen4-35B-A3B-GSQ-RCO-Q3_K-00002-of-00002.gguf
+
+# 下载 DFlash2 
+hf download incoai/Qwen4-35B-A3B-DFlash2 \
+  --local-dir ./Qwen4-35B-A3B-DFlash2
+
+启动 Splash：
+
+splash serve \
+  --model local/swift-qwen4-q3-k-xl \
+  --model-dir "./Swift-Qwen4-35B-A3B-GSQ-RCO-Q3_K-00001-of-00002.gguf" \
+  --mmproj "./mmproj-Qwen4-35B-A3B-BF16.gguf" \
+  --draft-model "./Qwen4-35B-A3B-DFlash2" \
+  --host 0.0.0.0 --port 11444 \
+  --max-context 64K --max-concurrent-requests 1 \
+  --max-memory 16G --expert-memory 6G \
+  --kv-format int8 --max-cache-disk 0 \
+  --sampling-default temperature=1.0 \
+  --sampling-default top_p=0.95 \
+  --sampling-default top_k=20 \
+  --sampling-default min_p=0.0 \
+  --sampling-default presence_penalty=0.0 \
+  --sampling-default repetition_penalty=1.0
+```
+
+- --expert-memory 6G 是 Splash 的固定专家存储预算，其余专家按需从 SSD 读；PLE 行缓存保持自动。--kv-format int8 对应 8 位 KV 的内存目标，但和 llama.cpp 的 q8_0 不是同一种格式。
+- --max-memory 16G 是 Metal 预算，不是整机 16 GiB 硬上限。--max-cache-disk 0 关闭 KV 的 SSD 缓存，不影响读取专家和 n-gram。如果启动摘要显示实际上下文不足 64K，优先把专家预算从 6G 降到 4G 再试，而不是先挤占办公软件的内存。
+- 我核对了本机 splash serve --help 和 Splash 本地模型文档 (https://github.com/incoai/splash/blob/main/docs/models.md#local-model-files)，没有实际启动验证这份 Swift GGUF 与官方 Qwen4 草稿的组合。等终端显示 Ready 后，打开 http://127.0.0.1:11444，或用 /status 查看实际上下文和内存规划。
+
+
+测试吐字速度
+
+```bash
+jq -n --arg salt "$(uuidgen)" '{
+  model: "local/swift-qwen4-q3-k-xl",
+  messages: [{
+    role: "user",
+    content: "画一张鹈鹕骑自行车的 SVG 动画。只输出完整 SVG 源码，不用 Markdown，不用 JavaScript。画面为横向，鹈鹕有长喙和喉囊，自行车有两个轮子。用 SVG SMIL 让车轮转动，背景有天空和道路。尽量控制在 650 个 token 内，并确保闭合 svg 标签。"
+  }],
+  reasoning_effort: "none",
+  temperature: 0,
+  max_tokens: 800,
+  cache_salt: $salt
+}' | curl -fsS --max-time 240 http://127.0.0.1:11444/v1/chat/completions \
+  -H 'Content-Type: application/json' --data-binary @- \
+  | jq '{
+    prefill_tok_s: .timings.prompt_per_second,
+    decode_tok_s: .timings.predicted_per_second,
+    output_tokens: .usage.completion_tokens,
+    cached_prompt_tokens: .timings.cache_n,
+    draft_tokens: .timings.draft_n,
+    draft_accepted: .timings.draft_n_accepted,
+    finish_reason: .choices[0].finish_reason,
+    svg_closed: ((.choices[0].message.content // "") | contains("</svg>")),
+    svg: .choices[0].message.content
+  }'
+```
