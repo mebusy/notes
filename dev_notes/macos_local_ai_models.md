@@ -1133,7 +1133,7 @@ hf download incoai/Qwen4-35B-A3B-DFlash2 \
 启动 Splash：
 
 splash serve \
-  --model local/swift-qwen4-q3-k-xl \
+  --model local/swift-qwen4-q3-k \
   --model-dir "./Swift-Qwen4-35B-A3B-GSQ-RCO-Q3_K-00001-of-00002.gguf" \
   --mmproj "./mmproj-Qwen4-35B-A3B-BF16.gguf" \
   --draft-model "./Qwen4-35B-A3B-DFlash2" \
@@ -1158,7 +1158,7 @@ splash serve \
 
 ```bash
 jq -n --arg salt "$(uuidgen)" '{
-  model: "local/swift-qwen4-q3-k-xl",
+  model: "local/swift-qwen4-q3-k",
   messages: [{
     role: "user",
     content: "画一张鹈鹕骑自行车的 SVG 动画。只输出完整 SVG 源码，不用 Markdown，不用 JavaScript。画面为横向，鹈鹕有长喙和喉囊，自行车有两个轮子。用 SVG SMIL 让车轮转动，背景有天空和道路。尽量控制在 650 个 token 内，并确保闭合 svg 标签。"
