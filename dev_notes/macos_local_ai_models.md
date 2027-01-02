@@ -1181,3 +1181,26 @@ jq -n --arg salt "$(uuidgen)" '{
     svg: .choices[0].message.content
   }'
 ```
+
+## splash 运行 mlx 模型
+
+用 Splash 加载 MLX 格式的模型时，也能限制常驻专家的内存，其余专家从 SSD 按需读取。 这是 Splash 推理引擎的功能，不是 MLX 权重格式自带的功能。换成 mlx-lm 或 mlx-vlm 启动，不能直接沿用这些参数。
+
+你链接的 Unsloth Qwen4 MLX 4-bit (https://huggingface.co/unsloth/Qwen4-35B-A3B-MLX-4bit) 使用 affine 4-bit、group size 64，部分模块用 8-bit，属于 Splash 文档列出的 MLX 量化格式 (https://github.com/incoai/splash/blob/main/docs/models.md#mlx-targets)。我核对了仓库配置，但没有在你的 M4 上实际加载这份 Unsloth checkpoint。下载前，可以先用这个启动配置作为测试目标：
+
+```bash
+splash serve \
+  --model unsloth/Qwen4-35B-A3B-MLX-4bit \
+  --host 127.0.0.1 --port 11444 \
+  --max-memory 16G \
+  --expert-memory 6G \
+  --max-context 64K \
+  --max-concurrent-requests 1 \
+  --kv-format int8 \
+  --max-cache-disk 0
+```
+
+- --expert-memory 6G 固定专家存储预算，其他路由专家按需读 SSD。PLE n-gram 表也能从 SSD 按行读取，缓存大小默认自动规划。
+- --max-memory 16G 仍然是 Metal 内存预算，不是整个进程的 16 GiB 硬上限。--max-cache-disk 0 只关闭 KV 的磁盘缓存，不影响读取专家和 PLE。如果启动摘要显示实际上下文不足 64K，先试把专家预算降到 4G，或者用 32K 做首轮对比。
+- 不需要视觉的话不用传 --mmproj，也不用链接 n-gram 第二分片。 这份 MLX 仓库自带视觉权重，PLE 表在模型分片里。首次运行会下载目标模型和配套草稿；目标仓库的权重文件合计约 35.4 GB，不含草稿。测试前先停掉占用 11444 的旧服务，避免两个模型同时挤占内存。
+- 能用这套内存策略，不代表 MLX 版更快。 Splash 文档指出，流式读取量化 MLX PLE 时，每行要读三次，而 GGUF 每行一次。
